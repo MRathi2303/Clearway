@@ -664,6 +664,24 @@ body {
   border-color: var(--text-primary);
 }
 
+@media (pointer: coarse) {
+  .locate-btn,
+  .clear-input-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .hubs-toggle-btn,
+  .share-chip,
+  .report-toggle-btn,
+  .severity-chip,
+  .corridor-chip,
+  .recent-clear-btn {
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+}
+
 .section-actions {
   display: inline-flex;
   align-items: center;
