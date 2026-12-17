@@ -1,0 +1,16 @@
+{
+  "name": "Clearway",
+  "short_name": "Clearway",
+  "description": "Road visibility along Indian highways.",
+  "theme_color": "#06525c",
+  "background_color": "#f7f9f8",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

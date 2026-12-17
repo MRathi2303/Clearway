@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .bar { fill: #06525c; }
+    .dot { fill: #15803d; }
+    @media (prefers-color-scheme: dark) {
+      .bar { fill: #f7f9f8; }
+      .dot { fill: #4ade80; }
+    }
+  </style>
+  <rect class="bar" x="4" y="4.5" width="13.5" height="5.2" rx="2.6" />
+  <circle class="dot" cx="24.8" cy="7.1" r="3.2" />
+  <rect class="bar" x="9" y="13.4" width="19" height="5.2" rx="2.6" />
+  <rect class="bar" x="4" y="22.3" width="19" height="5.2" rx="2.6" />
+</svg>
