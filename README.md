@@ -19,7 +19,6 @@ Clearway checks winter road visibility along Indian highway journeys before you 
 | **Frontend (`frontend/`)** | React 19 + Vite + Mappls Web Maps JS v3 | Single-page app with debounced Mappls Autosuggest, interactive 9-hour outlook, return-trip checker, and responsive route panels |
 | **Backend (`backend/`)** | Node.js 24.x ESM (`arm64` Lambda + local HTTP adapter) | Handlers: `health`, `autosuggest`, `routeAnalysis`, `sectorReroute`, `corridors`, `reports`, `dataRefresh` |
 | **AWS Infrastructure (`template.yaml`)** | AWS SAM (`ap-south-1`) | API Gateway HTTP API v2 (`ClearwayApi`), DynamoDB (`WeatherCacheTable` with TTL `ttl`), SSM Parameter Store (`SecureString`), EventBridge `ScheduleV2` (`rate(60 minutes)`), Amplify Hosting |
-| **CI & Verification (`.github/`, `scripts/`)** | GitHub Actions + Node.js ESM | Validates SAM YAML, JSON manifests, and runs automated API + CORS smoke tests |
 
 ## API Endpoints
 
@@ -57,15 +56,11 @@ Clearway checks winter road visibility along Indian highway journeys before you 
    - `/clearway/mappls-static-key`
    - `/clearway/google-weather-key`
 2. Follow [AWS_SETUP.md](./AWS_SETUP.md) to deploy `template.yaml` with AWS SAM (`--region ap-south-1`) passing your frontend URL as `AllowedOrigin`, then deploy `frontend/` to AWS Amplify with `VITE_API_BASE_URL` and `VITE_MAPPLS_BROWSER_KEY`.
-3. Run the post-deployment smoke test against your API Gateway URL and Amplify origin:
-   ```bash
-   node scripts/smoke-test.mjs https://<api-id>.execute-api.ap-south-1.amazonaws.com https://<your-app>.amplifyapp.com
-   ```
 
 ## Contributors
 
 - **Moon Rathi** ([@MRathi2303](https://github.com/MRathi2303)) — Application architecture, frontend UI, Mappls integration, and serverless backend implementation.
-- **Pawan Dubey** ([@Pawandubey11](https://github.com/Pawandubey11)) — AWS infrastructure template (`template.yaml`), AWS setup & security documentation (`AWS_SETUP.md`), CI validation, and deployment smoke verification.
+- **Pawan Dubey** ([@Pawandubey11](https://github.com/Pawandubey11)) — AWS infrastructure template (`template.yaml`) and AWS setup & security documentation (`AWS_SETUP.md`).
 
 ## Boundaries & Attributions
 
