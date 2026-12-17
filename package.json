@@ -1,0 +1,10 @@
+{
+  "name": "clearway",
+  "private": true,
+  "scripts": {
+    "test": "node --test backend/test/*.test.mjs",
+    "dev:backend": "node --env-file-if-exists=.env backend/src/local.mjs",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build"
+  }
+}

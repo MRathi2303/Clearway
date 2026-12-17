@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+.aws-sam/
+graphify-out/
+.taste-skill/
+*.log
+.DS_Store
