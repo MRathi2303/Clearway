@@ -217,7 +217,9 @@ export function buildTravelRecommendation({
       color: CLEAR_BAND.color,
       textColor: CLEAR_BAND.textColor,
       headline: 'Conditions favour departure',
-      detail: `Minimum forecast visibility is ${minText} across sampled sectors.${dropNote}`,
+      detail: upcomingDrop
+        ? `Minimum forecast visibility is ${minText} across sampled sectors.${dropNote}`
+        : `Minimum forecast visibility is ${minText} across sampled sectors`,
       suggestedDelayHours: null,
       suggestedDepartureUtc: null,
       projectedWorstBand: worstBand,
