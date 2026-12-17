@@ -98,6 +98,17 @@ sam deploy --region ap-south-1 --stack-name clearway-backend --parameter-overrid
 
 ## 7. Smoke Check After Connection
 
-1. Verify `GET <ApiUrl>/api/health` returns `200 OK`.
-2. Verify `GET <ApiUrl>/api/corridors` returns 6 highway points.
-3. Open the Amplify URL and run a route search in `#planner`.
+1. Run the automated smoke test script from the repository root:
+   ```bash
+   node scripts/smoke-test.mjs https://<api-id>.execute-api.ap-south-1.amazonaws.com https://<your-app>.amplifyapp.com
+   ```
+2. Verify `GET <ApiUrl>/api/health` returns `200 OK` with `cacheMode: "dynamodb"`.
+3. Verify `GET <ApiUrl>/api/corridors` returns 6 highway points.
+4. Open the Amplify URL and run a route search in `#planner`.
+
+## 8. Security & Operations Checklist
+
+- Enable MFA on all IAM users (avoid console access without MFA) and prefer least-privilege scoped policies over broad `*FullAccess` managed policies once initial provisioning is complete.
+- Never store API keys in `.env` inside Git or in frontend Amplify variables for server-only keys (`MAPPLS_STATIC_KEY`, `GOOGLE_WEATHER_API_KEY`).
+- Review CloudWatch Logs under `/aws/lambda/Clearway*` after deployments and confirm `WeatherCacheTable` TTL (`ttl`) and `ClearwayHourlyRefresh` (`rate(60 minutes)`) remain active.
+

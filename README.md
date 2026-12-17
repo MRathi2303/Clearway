@@ -35,12 +35,31 @@ Clearway checks winter road visibility along Indian highway journeys before you 
    npm run build:frontend
    ```
 
+## Docker Setup
+
+1. Copy `.env.example` to `.env` and fill in your runtime keys (never commit `.env`).
+2. Build and start both services with Docker Compose:
+   ```bash
+   docker compose up --build
+   ```
+   - Frontend: `http://localhost:8080` (Nginx proxies `/api/` to `backend:3001`)
+   - Backend: `http://localhost:3001`
+
 ## AWS Deployment
 
 1. Store backend secrets in `ap-south-1` SSM Parameter Store (`SecureString`):
    - `/clearway/mappls-static-key`
    - `/clearway/google-weather-key`
-2. Deploy `template.yaml` with AWS SAM (`--region ap-south-1`) passing your frontend URL as `AllowedOrigin`, then deploy `frontend/` to AWS Amplify with `VITE_API_BASE_URL` and `VITE_MAPPLS_BROWSER_KEY`.
+2. Follow [AWS_SETUP.md](./AWS_SETUP.md) to deploy `template.yaml` with AWS SAM (`--region ap-south-1`) passing your frontend URL as `AllowedOrigin`, then deploy `frontend/` to AWS Amplify with `VITE_API_BASE_URL` and `VITE_MAPPLS_BROWSER_KEY`.
+3. Run the post-deployment smoke test against your API Gateway URL and Amplify origin:
+   ```bash
+   node scripts/smoke-test.mjs https://<api-id>.execute-api.ap-south-1.amazonaws.com https://<your-app>.amplifyapp.com
+   ```
+
+## Contributors
+
+- **Moon Rathi** ([@MRathi2303](https://github.com/MRathi2303)) — Application architecture, frontend UI, Mappls integration, and serverless backend implementation.
+- **Pawan Dubey** ([@Pawandubey11](https://github.com/Pawandubey11)) — AWS infrastructure template (`template.yaml`), AWS setup & security documentation (`AWS_SETUP.md`), Docker containerization (`Dockerfile`, `docker-compose.yml`), CI validation, and deployment smoke verification.
 
 ## Boundaries & Attributions
 
