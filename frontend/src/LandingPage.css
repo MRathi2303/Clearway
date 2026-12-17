@@ -591,12 +591,13 @@
   }
 
   .hero__art > .ly-piece--main.dw-win {
-    left: var(--s-4);
+    left: var(--s-3);
     top: var(--s-4);
-    width: calc(100% - var(--s-4) + var(--ly-cut));
+    width: calc(100% - var(--s-3) * 2);
   }
 
-  .dw-win__bar {
+  .dw-win__bar,
+  .dw-win__body {
     padding-right: 12px;
   }
 
