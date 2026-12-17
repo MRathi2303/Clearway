@@ -4,14 +4,6 @@ Clearway checks winter road visibility along Indian highway journeys before you 
 
 **Live App:** [main.d3bw4jq23u826s.amplifyapp.com](https://main.d3bw4jq23u826s.amplifyapp.com)
 
-## Screenshots
-
-### Landing Experience
-![Clearway landing page showing live highway comparison preview](./docs/screenshots/clearway-landing.png)
-
-### Route Visibility Planner (New Delhi → Agra)
-![Clearway route planner with Mappls map, 9-hour outlook, and sector visibility](./docs/screenshots/clearway-route.png)
-
 ## Features
 
 - **Per-sector visibility map & 2D view**: Segments each route around up to 8 highway checkpoints and colors every leg independently.

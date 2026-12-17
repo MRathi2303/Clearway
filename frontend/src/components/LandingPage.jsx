@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { useGSAP } from '@gsap/react';
 import ClearwayMark from './ClearwayMark.jsx';
 import FogDriveScene from './FogDriveScene.jsx';
 import '../LandingPage.css';
+
+gsap.registerPlugin(useGSAP);
 
 const SAMPLE_SCENARIOS = [
   {
@@ -82,11 +86,33 @@ function ArrowSvg() {
 
 export default function LandingPage({ onOpenPlanner }) {
   const [activeSampleId, setActiveSampleId] = useState('nh19');
+  const routePanelRef = useRef(null);
 
   useEffect(() => {
     const base = window.location.origin;
     import(/* @vite-ignore */ `${base}/assets/system.js`).catch(() => {});
   }, []);
+
+  useGSAP(
+    () => {
+      const media = gsap.matchMedia();
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          routePanelRef.current,
+          { autoAlpha: 0.82, y: 6 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.22,
+            ease: 'power2.out',
+            overwrite: 'auto',
+          },
+        );
+      });
+      return () => media.revert();
+    },
+    { dependencies: [activeSampleId], scope: routePanelRef },
+  );
 
   const activeSample = SAMPLE_SCENARIOS.find((s) => s.id === activeSampleId) ?? SAMPLE_SCENARIOS[1];
 
@@ -320,7 +346,11 @@ export default function LandingPage({ onOpenPlanner }) {
                 ))}
               </div>
 
-              <div key={activeSample.id} className="span-7 dw-sc-panel">
+              <div
+                key={activeSample.id}
+                ref={routePanelRef}
+                className="span-7 dw-sc-panel"
+              >
                 <div className="dw-sc-panel-head">
                   <div>
                     <h3>via {activeSample.via}</h3>
