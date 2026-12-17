@@ -1,6 +1,16 @@
 # Clearway
 
-Clearway checks winter road visibility along Indian highway journeys before you depart. It fetches up to three Mappls driving routes, samples ordered checkpoints aligned to arrival times, compares hourly forecasts from Google Weather API and Open-Meteo, scores per-sector visibility from green clear roads to severe red fog, and flags clearer departure windows up to 8 hours ahead.
+Clearway checks winter road visibility along Indian highway journeys before you depart. It fetches up to three Mappls driving routes, samples ordered checkpoints aligned to arrival times, compares hourly forecasts from Google Weather API and Open-Meteo (with METAR observations), scores per-sector visibility from green clear roads to severe red fog, and flags clearer departure windows up to 8 hours ahead.
+
+**Live App:** [main.d3bw4jq23u826s.amplifyapp.com](https://main.d3bw4jq23u826s.amplifyapp.com)
+
+## Screenshots
+
+### Landing Experience
+![Clearway landing page showing live highway comparison preview](./docs/screenshots/clearway-landing.png)
+
+### Route Visibility Planner (New Delhi → Agra)
+![Clearway route planner with Mappls map, 9-hour outlook, and sector visibility](./docs/screenshots/clearway-route.png)
 
 ## Features
 
@@ -12,9 +22,23 @@ Clearway checks winter road visibility along Indian highway journeys before you 
 
 ## Architecture
 
-- **Frontend (`frontend/`)**: React + Vite single-page app running Mappls Web Maps JS v3, debounced Mappls Autosuggest inputs, and responsive route panels.
-- **Backend (`backend/`)**: Node.js 24.x ESM Lambda handlers (`health`, `autosuggest`, `routeAnalysis`, `sectorReroute`, `corridors`, `reports`, `dataRefresh`) with a local HTTP adapter (`src/local.mjs`).
-- **AWS Infrastructure (`template.yaml`)**: API Gateway HTTP API, `nodejs24.x` Lambda functions in `ap-south-1`, DynamoDB `WeatherCache` with TTL, SSM Parameter Store `SecureString` secrets, and an hourly EventBridge `ScheduleV2` warm-up job.
+| Layer | Technology | Details |
+| --- | --- | --- |
+| **Frontend (`frontend/`)** | React 19 + Vite + Mappls Web Maps JS v3 | Single-page app with debounced Mappls Autosuggest, interactive 9-hour outlook, return-trip checker, and responsive route panels |
+| **Backend (`backend/`)** | Node.js 24.x ESM (`arm64` Lambda + local HTTP adapter) | Handlers: `health`, `autosuggest`, `routeAnalysis`, `sectorReroute`, `corridors`, `reports`, `dataRefresh` |
+| **AWS Infrastructure (`template.yaml`)** | AWS SAM (`ap-south-1`) | API Gateway HTTP API v2 (`ClearwayApi`), DynamoDB (`WeatherCacheTable` with TTL `ttl`), SSM Parameter Store (`SecureString`), EventBridge `ScheduleV2` (`rate(60 minutes)`), Amplify Hosting |
+| **CI & Verification (`.github/`, `scripts/`)** | GitHub Actions + Node.js ESM | Validates SAM/Docker Compose YAML, JSON manifests, and runs automated API + CORS smoke tests |
+
+## API Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Service health, Node runtime, and cache mode (`dynamodb`) |
+| `GET` | `/api/autosuggest?q=...` | Mappls place search suggestions |
+| `POST` | `/api/route-analysis` | Multi-route visibility scoring, checkpoints, and 0h–8h departure outlook |
+| `POST` | `/api/sector-reroute` | Alternate / bypass route lookup excluding foggy sectors |
+| `GET` | `/api/corridors` | Live visibility across 6 North India highway watch points (or nearby GPS hubs) |
+| `GET` / `POST` | `/api/reports` | Read and submit 2-hour TTL driver fog pins |
 
 ## Local Setup
 
@@ -42,7 +66,7 @@ Clearway checks winter road visibility along Indian highway journeys before you 
    ```bash
    docker compose up --build
    ```
-   - Frontend: `http://localhost:8080` (Nginx proxies `/api/` to `backend:3001`)
+   - Frontend: `http://localhost:8080` (Nginx serves SPA and proxies `/api/` to `backend:3001`)
    - Backend: `http://localhost:3001`
 
 ## AWS Deployment
