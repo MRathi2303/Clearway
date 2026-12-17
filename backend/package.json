@@ -1,0 +1,14 @@
+{
+  "name": "clearway-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1191.0",
+    "@aws-sdk/client-ssm": "^3.1191.0",
+    "@aws-sdk/lib-dynamodb": "^3.1191.0"
+  }
+}
