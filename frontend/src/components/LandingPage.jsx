@@ -82,13 +82,10 @@ function ArrowSvg() {
 
 export default function LandingPage({ onOpenPlanner }) {
   const [activeSampleId, setActiveSampleId] = useState('nh19');
-  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const base = window.location.origin;
-    import(/* @vite-ignore */ `${base}/assets/system.js`)
-      .then((m) => m.default?.init?.())
-      .catch(() => {});
+    import(/* @vite-ignore */ `${base}/assets/system.js`).catch(() => {});
   }, []);
 
   const activeSample = SAMPLE_SCENARIOS.find((s) => s.id === activeSampleId) ?? SAMPLE_SCENARIOS[1];
@@ -103,15 +100,15 @@ export default function LandingPage({ onOpenPlanner }) {
       <a className="skip-link" href="#top">
         Skip to content
       </a>
-      <header className={`nav nav--centre ${menuOpen ? 'is-open' : ''}`}>
+      <header className="nav nav--centre">
         <div className="wrap nav__bar">
-          <a className="nav__logo" href="#top" onClick={() => setMenuOpen(false)}>
+          <a className="nav__logo" href="#top">
             <ClearwayMark size={24} variant="light" />
             Clearway
           </a>
           <nav className="nav__links" aria-label="Main">
             <div className="nav__item">
-              <a className="nav__link" href="#routes" onClick={() => setMenuOpen(false)}>
+              <a className="nav__link" href="#routes">
                 Routes{' '}
                 <svg className="chev" viewBox="0 0 12 12" aria-hidden="true">
                   <path
@@ -164,19 +161,9 @@ export default function LandingPage({ onOpenPlanner }) {
               <ArrowSvg />
             </a>
           </div>
-          <button
-            className="nav__toggle"
-            type="button"
-            aria-expanded={menuOpen}
-            aria-label="Menu"
-            onClick={() => setMenuOpen((prev) => !prev)}
-          >
+          <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              {menuOpen ? (
-                <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              ) : (
-                <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
-              )}
+              <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
             </svg>
           </button>
         </div>
