@@ -123,6 +123,8 @@
 }
 
 .dw-win__title {
+  flex: 1;
+  min-width: 0;
   font-size: 13px;
   font-weight: 500;
   color: var(--p-muted);
@@ -133,20 +135,21 @@
 
 .dw-win__open {
   margin-left: auto;
+  flex-shrink: 0;
   font-size: 13px;
   font-weight: 500;
   color: var(--p-ink);
-  text-decoration: none;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: var(--p-surface);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 4px 0;
+  background: transparent;
   white-space: nowrap;
   cursor: pointer;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .dw-win__open:hover {
-    background: #dce5e2;
+    color: #03343b;
   }
 }
 
@@ -432,7 +435,7 @@
 
 /* Section 3: Pipeline split + ruled steps + 5-tier scale */
 .dw-pipe-hero {
-  align-items: center;
+  align-items: start;
   margin-bottom: clamp(32px, 4vw, 48px);
 }
 
@@ -454,7 +457,7 @@
   max-width: 48ch;
   font-size: 16px;
   line-height: 1.55;
-  color: var(--p-muted);
+  color: var(--p-ink);
 }
 
 .dw-pipe-grid {
@@ -493,12 +496,17 @@
   margin: 0;
   font-size: 16px;
   line-height: 1.5;
-  color: var(--p-muted);
+  color: var(--p-ink);
 }
 
 .dw-scale-box {
-  border-top: 1px solid rgba(6, 82, 92, 0.12);
-  padding-top: 28px;
+  margin-top: clamp(28px, 4vw, 44px);
+}
+
+.lp-shell .close__word {
+  line-height: 1.06;
+  overflow: visible;
+  padding-top: 8px;
 }
 
 .dw-scale-box h3 {
@@ -586,6 +594,10 @@
     left: var(--s-4);
     top: var(--s-4);
     width: calc(100% - var(--s-4) + var(--ly-cut));
+  }
+
+  .dw-win__bar {
+    padding-right: 12px;
   }
 
   .dw-cp-strip,

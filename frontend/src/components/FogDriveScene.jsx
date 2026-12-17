@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useInView, useReducedMotion } from 'motion/react';
+import { useInView, useReducedMotion } from 'motion/react';
 import './FogDriveScene.css';
 
 function createCloudTile(width, height, alphaScale = 1) {
@@ -624,17 +624,13 @@ export default function FogDriveScene() {
   }, [isInView, tabVisible, prefersReduced]);
 
   return (
-    <motion.div
+    <div
       ref={wrapRef}
       className="fds-showcase"
-      initial={prefersReduced ? false : { opacity: 0, y: 12, scale: 0.988 }}
-      whileInView={{ opacity: 1, y: 0, scale: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.45, ease: [0.23, 1, 0.32, 1] }}
       role="img"
       aria-label="Vehicle creeping through thick winter fog with glowing fog lamps"
     >
       <canvas ref={canvasRef} className="fds-canvas" />
-    </motion.div>
+    </div>
   );
 }

@@ -82,6 +82,7 @@ function ArrowSvg() {
 
 export default function LandingPage({ onOpenPlanner }) {
   const [activeSampleId, setActiveSampleId] = useState('nh19');
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const base = window.location.origin;
@@ -102,15 +103,15 @@ export default function LandingPage({ onOpenPlanner }) {
       <a className="skip-link" href="#top">
         Skip to content
       </a>
-      <header className="nav nav--centre">
+      <header className={`nav nav--centre ${menuOpen ? 'is-open' : ''}`}>
         <div className="wrap nav__bar">
-          <a className="nav__logo" href="#top">
+          <a className="nav__logo" href="#top" onClick={() => setMenuOpen(false)}>
             <ClearwayMark size={24} variant="light" />
             Clearway
           </a>
           <nav className="nav__links" aria-label="Main">
             <div className="nav__item">
-              <a className="nav__link" href="#routes">
+              <a className="nav__link" href="#routes" onClick={() => setMenuOpen(false)}>
                 Routes{' '}
                 <svg className="chev" viewBox="0 0 12 12" aria-hidden="true">
                   <path
@@ -163,9 +164,19 @@ export default function LandingPage({ onOpenPlanner }) {
               <ArrowSvg />
             </a>
           </div>
-          <button className="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+          <button
+            className="nav__toggle"
+            type="button"
+            aria-expanded={menuOpen}
+            aria-label="Menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
+          >
             <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              {menuOpen ? (
+                <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              ) : (
+                <path d="M2 5h14M2 13h14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+              )}
             </svg>
           </button>
         </div>
@@ -393,7 +404,7 @@ export default function LandingPage({ onOpenPlanner }) {
                   </a>
                 </div>
               </div>
-              <div className="span-7 dw-pipe-media">
+              <div className="span-6 start-7 dw-pipe-media">
                 <FogDriveScene />
               </div>
             </div>
@@ -401,22 +412,22 @@ export default function LandingPage({ onOpenPlanner }) {
             <div className="grid dw-pipe-grid">
               <div className="dw-pipe-step span-3">
                 <span className="dw-pipe-num dw-mono" aria-hidden="true">01</span>
-                <h3>Compare Alternatives</h3>
+                <h3>Compare Highway Routes</h3>
                 <p>Pulls up to three driving paths with road durations and distance</p>
               </div>
               <div className="dw-pipe-step span-3">
                 <span className="dw-pipe-num dw-mono" aria-hidden="true">02</span>
-                <h3>Arrival Timing</h3>
+                <h3>Match Arrival Timing</h3>
                 <p>Checks eight ordered highway segments aligned to your ETA</p>
               </div>
               <div className="dw-pipe-step span-3">
                 <span className="dw-pipe-num dw-mono" aria-hidden="true">03</span>
-                <h3>Fog &amp; Haze Risk</h3>
+                <h3>Score Fog &amp; Haze</h3>
                 <p>Tracks visibility, temperature, humidity, wind, and delay windows</p>
               </div>
               <div className="dw-pipe-step span-3">
                 <span className="dw-pipe-num dw-mono" aria-hidden="true">04</span>
-                <h3>Five Fog Bands</h3>
+                <h3>Map Five Fog Bands</h3>
                 <p>Maps clear roads in green through blue, yellow, and orange to deep crimson</p>
               </div>
             </div>
@@ -459,7 +470,7 @@ export default function LandingPage({ onOpenPlanner }) {
                 </ul>
               </article>
               <article className="card span-6">
-                <h3>What to keep in mind</h3>
+                <h3>Clearway Forecast Limits</h3>
                 <ul className="dw-bound-list">
                   <li>Conditions can change quickly between highway checkpoints</li>
                   <li>Travel times reflect standard road speed without live congestion</li>
