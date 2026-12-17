@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sage" data-buttons="arrow" data-motion>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="site-kind" content="software" />
+    <meta name="page-type" content="software" />
+    <meta name="theme-color" content="#f7f9f8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>Clearway: Road visibility along Indian highways</title>
+    <meta
+      name="description"
+      content="Compare winter fog visibility across every available highway route before departing."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Clearway: Road visibility along Indian highways" />
+    <meta
+      property="og:description"
+      content="Compare hourly fog visibility across Indian highway routes before departing."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Funnel+Display:wght@400..700&family=Funnel+Sans:wght@400..600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/assets/system.css" />
+    <link rel="stylesheet" href="/assets/ui/cards.css" />
+    <link rel="stylesheet" href="/assets/motion/motion.css" />
+    <link rel="stylesheet" href="/assets/backgrounds/backgrounds.css" />
+    <link rel="stylesheet" href="/assets/layout/layout.css" />
+    <link rel="stylesheet" href="/assets/icons/icon.css" />
+    <link rel="stylesheet" href="/assets/moments/cursor-spotlight/moment.css" />
+    <style>
+      :root {
+        --p-bg: #f7f9f8;
+        --p-surface: #ebf0ee;
+        --p-ink: #06525c;
+        --p-muted: #2f737d;
+        --p-accent: #06525c;
+        --p-accent-ink: #f7f9f8;
+        --p-action: #06525c;
+        --p-action-ink: #f7f9f8;
+        --p-inv-bg: #06525c;
+        --p-inv-surface: #205d66;
+        --p-inv-ink: #f7f9f8;
+        --p-inv-muted: #9ad8e0;
+        --p-inv-accent: #f7f9f8;
+        --p-inv-accent-ink: #06525c;
+        --p-inv-action: #f7f9f8;
+        --p-inv-action-ink: #06525c;
+        --font-display: 'Funnel Display', system-ui, sans-serif;
+        --font-text: 'Funnel Sans', system-ui, sans-serif;
+        --font-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+        --display-weight: 400;
+        --display-tracking: -0.03em;
+        --display-tracking-xl: -0.04em;
+        --ly-scale: 0.98;
+      }
+    </style>
+    <script>
+      document.documentElement.classList.add('mo-js');
+      setTimeout(() => document.documentElement.classList.add('mo-safe'), 2500);
+    </script>
+    <script src="/assets/backgrounds/backgrounds.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
