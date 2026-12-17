@@ -1,0 +1,190 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Clearway road-visibility intelligence backend (ap-south-1)
+
+Parameters:
+  AllowedOrigin:
+    Type: String
+    Default: http://localhost:5173
+    Description: Amplify production origin (or localhost for initial test)
+
+Globals:
+  Function:
+    Runtime: nodejs24.x
+    Timeout: 15
+    MemorySize: 256
+    Architectures:
+      - arm64
+    Environment:
+      Variables:
+        WEATHER_CACHE_TABLE: !Ref WeatherCacheTable
+        MAPPLS_STATIC_KEY_PARAM: /clearway/mappls-static-key
+        GOOGLE_WEATHER_KEY_PARAM: /clearway/google-weather-key
+        OPEN_METEO_URL: https://api.open-meteo.com/v1/forecast
+
+Resources:
+  ClearwayApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 25
+        ThrottlingRateLimit: 10
+      CorsConfiguration:
+        AllowOrigins:
+          - !Ref AllowedOrigin
+          - http://localhost:5173
+          - http://localhost:5174
+        AllowMethods:
+          - GET
+          - POST
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+
+  WeatherCacheTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  HealthFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src/handlers/health.handler
+      Events:
+        HealthGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClearwayApi
+            Path: /api/health
+            Method: GET
+
+  AutosuggestFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src/handlers/autosuggest.handler
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: clearway/mappls-*
+      Events:
+        AutosuggestGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClearwayApi
+            Path: /api/autosuggest
+            Method: GET
+
+  RouteAnalysisFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src/handlers/routeAnalysis.handler
+      Timeout: 25
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: clearway/*
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WeatherCacheTable
+      Events:
+        RoutePost:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClearwayApi
+            Path: /api/route-analysis
+            Method: POST
+
+  SectorRerouteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src/handlers/sectorReroute.handler
+      Timeout: 25
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: clearway/*
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WeatherCacheTable
+      Events:
+        ReroutePost:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClearwayApi
+            Path: /api/sector-reroute
+            Method: POST
+
+  DataRefreshFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src/handlers/dataRefresh.handler
+      Timeout: 30
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: clearway/*
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WeatherCacheTable
+      Events:
+        HourlyRefresh:
+          Type: ScheduleV2
+          Properties:
+            ScheduleExpression: rate(60 minutes)
+            Description: Warm North India highway weather forecast cache
+
+  CorridorsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src/handlers/corridors.handler
+      Timeout: 20
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: clearway/*
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WeatherCacheTable
+      Events:
+        CorridorsGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClearwayApi
+            Path: /api/corridors
+            Method: GET
+
+  ReportsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: backend/
+      Handler: src/handlers/reports.handler
+      Timeout: 10
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref WeatherCacheTable
+      Events:
+        ReportsGet:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClearwayApi
+            Path: /api/reports
+            Method: GET
+        ReportsPost:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ClearwayApi
+            Path: /api/reports
+            Method: POST
+
+Outputs:
+  ApiUrl:
+    Description: HTTP API base URL
+    Value: !Sub https://${ClearwayApi}.execute-api.${AWS::Region}.amazonaws.com
+  WeatherCacheTableName:
+    Value: !Ref WeatherCacheTable
