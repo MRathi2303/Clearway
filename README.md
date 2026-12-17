@@ -19,7 +19,7 @@ Clearway checks winter road visibility along Indian highway journeys before you 
 | **Frontend (`frontend/`)** | React 19 + Vite + Mappls Web Maps JS v3 | Single-page app with debounced Mappls Autosuggest, interactive 9-hour outlook, return-trip checker, and responsive route panels |
 | **Backend (`backend/`)** | Node.js 24.x ESM (`arm64` Lambda + local HTTP adapter) | Handlers: `health`, `autosuggest`, `routeAnalysis`, `sectorReroute`, `corridors`, `reports`, `dataRefresh` |
 | **AWS Infrastructure (`template.yaml`)** | AWS SAM (`ap-south-1`) | API Gateway HTTP API v2 (`ClearwayApi`), DynamoDB (`WeatherCacheTable` with TTL `ttl`), SSM Parameter Store (`SecureString`), EventBridge `ScheduleV2` (`rate(60 minutes)`), Amplify Hosting |
-| **CI & Verification (`.github/`, `scripts/`)** | GitHub Actions + Node.js ESM | Validates SAM/Docker Compose YAML, JSON manifests, and runs automated API + CORS smoke tests |
+| **CI & Verification (`.github/`, `scripts/`)** | GitHub Actions + Node.js ESM | Validates SAM YAML, JSON manifests, and runs automated API + CORS smoke tests |
 
 ## API Endpoints
 
@@ -51,16 +51,6 @@ Clearway checks winter road visibility along Indian highway journeys before you 
    npm run build:frontend
    ```
 
-## Docker Setup
-
-1. Copy `.env.example` to `.env` and fill in your runtime keys (never commit `.env`).
-2. Build and start both services with Docker Compose:
-   ```bash
-   docker compose up --build
-   ```
-   - Frontend: `http://localhost:8080` (Nginx serves SPA and proxies `/api/` to `backend:3001`)
-   - Backend: `http://localhost:3001`
-
 ## AWS Deployment
 
 1. Store backend secrets in `ap-south-1` SSM Parameter Store (`SecureString`):
@@ -75,7 +65,7 @@ Clearway checks winter road visibility along Indian highway journeys before you 
 ## Contributors
 
 - **Moon Rathi** ([@MRathi2303](https://github.com/MRathi2303)) — Application architecture, frontend UI, Mappls integration, and serverless backend implementation.
-- **Pawan Dubey** ([@Pawandubey11](https://github.com/Pawandubey11)) — AWS infrastructure template (`template.yaml`), AWS setup & security documentation (`AWS_SETUP.md`), Docker containerization (`Dockerfile`, `docker-compose.yml`), CI validation, and deployment smoke verification.
+- **Pawan Dubey** ([@Pawandubey11](https://github.com/Pawandubey11)) — AWS infrastructure template (`template.yaml`), AWS setup & security documentation (`AWS_SETUP.md`), CI validation, and deployment smoke verification.
 
 ## Boundaries & Attributions
 

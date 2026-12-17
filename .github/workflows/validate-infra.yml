@@ -24,10 +24,10 @@ jobs:
       - name: Check smoke test syntax
         run: node --check scripts/smoke-test.mjs
 
-      - name: Validate SAM template and Docker Compose YAML
+      - name: Validate SAM template YAML
         run: |
           python3 - <<'EOF'
-          import os, yaml
+          import yaml
 
           class CfnLoader(yaml.SafeLoader):
               pass
@@ -43,12 +43,5 @@ jobs:
           for required in ('ClearwayApi', 'WeatherCacheTable', 'HealthFunction', 'AutosuggestFunction', 'RouteAnalysisFunction', 'SectorRerouteFunction', 'DataRefreshFunction', 'CorridorsFunction', 'ReportsFunction'):
               assert required in resources, f'Missing resource {required}'
 
-          with open('docker-compose.yml', 'r', encoding='utf-8') as f:
-              dc = yaml.safe_load(f)
-          assert 'backend' in dc.get('services', {}) and 'frontend' in dc.get('services', {}), 'Missing compose services'
-
-          for path in ('backend/Dockerfile', 'frontend/Dockerfile', 'frontend/nginx.conf', '.dockerignore'):
-              assert os.path.isfile(path), f'Missing {path}'
-
-          print(f'Validated template.yaml ({len(resources)} resources) and docker-compose.yml')
+          print(f'Validated template.yaml ({len(resources)} resources)')
           EOF
