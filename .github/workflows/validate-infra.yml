@@ -1,0 +1,54 @@
+name: Validate Infrastructure & Scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Validate JSON manifests
+        run: |
+          node -e "JSON.parse(require('fs').readFileSync('package.json', 'utf8'))"
+          node -e "JSON.parse(require('fs').readFileSync('frontend/package.json', 'utf8'))"
+
+      - name: Check smoke test syntax
+        run: node --check scripts/smoke-test.mjs
+
+      - name: Validate SAM template and Docker Compose YAML
+        run: |
+          python3 - <<'EOF'
+          import os, yaml
+
+          class CfnLoader(yaml.SafeLoader):
+              pass
+
+          for tag in ('!Ref', '!Sub', '!GetAtt', '!If', '!Equals', '!Not', '!And', '!Or', '!FindInMap', '!Select', '!Split', '!Join'):
+              CfnLoader.add_constructor(tag, lambda loader, node: loader.construct_scalar(node) if isinstance(node, yaml.ScalarNode) else loader.construct_sequence(node))
+
+          with open('template.yaml', 'r', encoding='utf-8') as f:
+              tpl = yaml.load(f, Loader=CfnLoader)
+
+          assert tpl.get('Transform') == 'AWS::Serverless-2016-10-31', 'Missing SAM Transform'
+          resources = tpl.get('Resources', {})
+          for required in ('ClearwayApi', 'WeatherCacheTable', 'HealthFunction', 'AutosuggestFunction', 'RouteAnalysisFunction', 'SectorRerouteFunction', 'DataRefreshFunction', 'CorridorsFunction', 'ReportsFunction'):
+              assert required in resources, f'Missing resource {required}'
+
+          with open('docker-compose.yml', 'r', encoding='utf-8') as f:
+              dc = yaml.safe_load(f)
+          assert 'backend' in dc.get('services', {}) and 'frontend' in dc.get('services', {}), 'Missing compose services'
+
+          for path in ('backend/Dockerfile', 'frontend/Dockerfile', 'frontend/nginx.conf', '.dockerignore'):
+              assert os.path.isfile(path), f'Missing {path}'
+
+          print(f'Validated template.yaml ({len(resources)} resources) and docker-compose.yml')
+          EOF
