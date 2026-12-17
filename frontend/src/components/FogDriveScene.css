@@ -1,0 +1,15 @@
+.fds-showcase {
+  position: relative;
+  width: 100%;
+  height: clamp(230px, 26vw, 316px);
+  border-radius: var(--r-lg, 20px);
+  overflow: hidden;
+  background: #22383d;
+  user-select: none;
+}
+
+.fds-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
