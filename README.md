@@ -44,7 +44,7 @@ City weather forecasts average conditions over wide areas and miss sudden fog ba
 | --- | --- | --- |
 | Frontend (`frontend/`) | React 19, Vite, Mappls Web Maps JS, Canvas 2D | Landing page with `FogDriveScene`, debounced autosuggest, interactive map, 0h–8h outlook, and checkpoint breakdown |
 | Backend (`backend/`) | Node.js 24 ESM (`arm64` Lambda + local HTTP server) | Route sampling, METAR/TAF anchoring, weather fusion, departure recommendations, and driver pin APIs |
-| AWS Infrastructure (`template.yaml`) | Amplify, API Gateway HTTP API v2, 7 Lambdas, DynamoDB, SSM, EventBridge | Serverless hosting, throttled routing (`ClearwayApi`), forecast cache (`WeatherCacheTable`), encrypted keys, and 60-minute cache warming |
+| AWS Infrastructure (`ap-south-1`) | Amplify, API Gateway HTTP API v2, 7 Lambdas, DynamoDB, SSM, EventBridge | Serverless hosting, throttled routing (`ClearwayApi`), forecast cache (`WeatherCacheTable`), encrypted keys, and 60-minute cache warming |
 
 ## API endpoints
 
@@ -81,7 +81,7 @@ City weather forecasts average conditions over wide areas and miss sudden fog ba
 1. Store backend keys in AWS Systems Manager Parameter Store as `SecureString`:
    - `/clearway/mappls-static-key`
    - `/clearway/google-weather-key`
-2. Provision `WeatherCacheTable`, `ClearwayApi`, the 7 Lambda functions, and the `ClearwayHourlyRefresh` EventBridge schedule using `template.yaml` and the step-by-step instructions in [AWS_SETUP.md](./AWS_SETUP.md).
+2. Provision `WeatherCacheTable`, `ClearwayApi` (HTTP API v2), the 7 Node.js 24 (`arm64`) Lambda functions from `backend/`, and the `ClearwayHourlyRefresh` EventBridge schedule (`rate(60 minutes)`).
 3. Build and host `frontend/` on AWS Amplify with `VITE_API_BASE_URL` pointing to `ClearwayApi` and `VITE_MAPPLS_BROWSER_KEY`.
 
 ## Team
