@@ -1,4 +1,5 @@
 const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/$/, '');
+let mapplsBrowserKeyPromise;
 
 async function requestJson(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, options);
@@ -11,6 +12,25 @@ async function requestJson(path, options = {}) {
 
 export function fetchSuggestions(query, signal) {
   return requestJson(`/api/autosuggest?q=${encodeURIComponent(query)}`, { signal });
+}
+
+export function fetchMapplsBrowserKey() {
+  if (!mapplsBrowserKeyPromise) {
+    mapplsBrowserKeyPromise = requestJson('/api/autosuggest?config=mappls-browser-key', {
+      cache: 'no-store',
+    })
+      .then(({ browserKey }) => {
+        if (typeof browserKey !== 'string' || !browserKey.trim()) {
+          throw new Error('Mappls browser key is not configured');
+        }
+        return browserKey.trim();
+      })
+      .catch((err) => {
+        mapplsBrowserKeyPromise = null;
+        throw err;
+      });
+  }
+  return mapplsBrowserKeyPromise;
 }
 
 export function analyzeRoute(payload) {

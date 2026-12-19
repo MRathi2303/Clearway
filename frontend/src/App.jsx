@@ -188,9 +188,7 @@ export default function App() {
 
   // Preload Mappls JS SDK on idle while reading the landing page so opening #planner is instant
   useEffect(() => {
-    const key = import.meta.env.VITE_MAPPLS_BROWSER_KEY;
-    if (!key) return;
-    const run = () => preloadMapplsSdk(key).catch(() => {});
+    const run = () => preloadMapplsSdk().catch(() => {});
     if (typeof window.requestIdleCallback === 'function') {
       const id = window.requestIdleCallback(run, { timeout: 1200 });
       return () => window.cancelIdleCallback(id);

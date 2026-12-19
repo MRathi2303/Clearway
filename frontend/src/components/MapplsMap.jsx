@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { fetchMapplsBrowserKey } from '../api.js';
 
 const MAX_ROUTE_LAYERS = 6;
 let sdkPromise = null;
@@ -9,26 +10,54 @@ function escapeHtml(value) {
   );
 }
 
-export function preloadMapplsSdk(browserKey) {
-  if (!browserKey || typeof window === 'undefined') return Promise.resolve(null);
+export function preloadMapplsSdk() {
+  if (typeof window === 'undefined') return Promise.resolve(null);
   if (window.mappls?.Map) return Promise.resolve(window.mappls);
   if (sdkPromise) return sdkPromise;
 
-  sdkPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = `https://sdk.mappls.com/map/sdk/web?v=3.0&access_token=${encodeURIComponent(browserKey)}`;
-    script.async = true;
-    script.onload = () => {
-      if (window.mappls?.Map) resolve(window.mappls);
-      else reject(new Error('Mappls SDK loaded without window.mappls.Map'));
-    };
-    script.onerror = () => {
-      sdkPromise = null;
-      reject(new Error('Failed to load Mappls Web Maps JS SDK'));
-    };
-    document.head.appendChild(script);
-  });
+  sdkPromise = fetchMapplsBrowserKey()
+    .then((key) => new Promise((resolve, reject) => {
+      const encodedKey = encodeURIComponent(key);
+      const urls = [
+        `https://sdk.mappls.com/map/sdk/web?v=3.0&access_token=${encodedKey}`,
+        `https://apis.mappls.com/advancedmaps/api/${encodedKey}/map_sdk?v=3.0&layer=vector`,
+      ];
 
+      const loadFrom = (index) => {
+        if (index >= urls.length) {
+          reject(new Error('Failed to load Mappls Web Maps JS SDK. Check that the key is active and allows this domain.'));
+          return;
+        }
+
+        const script = document.createElement('script');
+        let settled = false;
+        script.src = urls[index];
+        script.async = true;
+        script.onload = () => {
+          if (settled) return;
+          settled = true;
+          if (window.mappls?.Map) {
+            resolve(window.mappls);
+          } else {
+            script.remove();
+            loadFrom(index + 1);
+          }
+        };
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          script.remove();
+          loadFrom(index + 1);
+        };
+        document.head.appendChild(script);
+      };
+
+      loadFrom(0);
+    }))
+    .catch((err) => {
+      sdkPromise = null;
+      throw err;
+    });
   return sdkPromise;
 }
 
@@ -132,15 +161,13 @@ export default function MapplsMap({
   const [sdkError, setSdkError] = useState('');
   const [mapReady, setMapReady] = useState(false);
 
-  const browserKey = import.meta.env.VITE_MAPPLS_BROWSER_KEY;
-
   useEffect(() => {
-    if (!browserKey || initStartedRef.current) return;
+    if (initStartedRef.current) return;
     initStartedRef.current = true;
     let cancelled = false;
     let readyTimer = null;
 
-    preloadMapplsSdk(browserKey)
+    preloadMapplsSdk()
       .then((mappls) => {
         if (cancelled || !containerRef.current || !mappls) return;
         const markReady = () => {
@@ -149,7 +176,7 @@ export default function MapplsMap({
 
         // Disable 3D compass/pitch control and 3D tilting
         const mapInstance = new mappls.Map(containerRef.current.id, {
-          center: [28.6139, 77.209],
+          center: { lat: 28.6139, lng: 77.209 },
           zoom: 6,
           rotateControl: false,
           pitch: 0,
@@ -183,7 +210,7 @@ export default function MapplsMap({
       }
       initStartedRef.current = false;
     };
-  }, [browserKey]);
+  }, []);
 
   // Resize WebGL canvas cleanly when switching back from kept-alive landing page
   useEffect(() => {
@@ -329,16 +356,6 @@ export default function MapplsMap({
     onSelectCheckpoint,
     reports,
   ]);
-
-  if (!browserKey) {
-    return (
-      <div className="map-placeholder">
-        <p>
-          Set <code>VITE_MAPPLS_BROWSER_KEY</code> in <code>.env</code> to render the Mappls Web Map.
-        </p>
-      </div>
-    );
-  }
 
   return (
     <div className="map-wrapper">
