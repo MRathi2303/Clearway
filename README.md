@@ -64,7 +64,7 @@ City weather forecasts average conditions over wide areas and miss sudden fog ba
    npm --prefix backend install
    npm --prefix frontend install
    ```
-2. Copy `.env.example` to `.env` and add your keys (`MAPPLS_STATIC_KEY`, `GOOGLE_WEATHER_API_KEY`, `OPEN_METEO_URL`, `VITE_MAPPLS_BROWSER_KEY`). Keep `.env` untracked.
+2. Copy `.env.example` to `.env` and add your keys (`MAPPLS_STATIC_KEY`, `GOOGLE_WEATHER_API_KEY`, `OPEN_METEO_URL`, `VITE_API_BASE_URL`). Keep `.env` untracked. The local API serves the Mappls browser key from `MAPPLS_STATIC_KEY` at runtime.
 3. Start the local API (`http://localhost:3001`) and Vite frontend (`http://localhost:5173`):
    ```bash
    npm run dev:backend
@@ -82,7 +82,7 @@ City weather forecasts average conditions over wide areas and miss sudden fog ba
    - `/clearway/mappls-static-key`
    - `/clearway/google-weather-key`
 2. Provision `WeatherCacheTable`, `ClearwayApi` (HTTP API v2), the 7 Node.js 24 (`arm64`) Lambda functions from `backend/`, and the `ClearwayHourlyRefresh` EventBridge schedule (`rate(60 minutes)`).
-3. Build and host `frontend/` on AWS Amplify with `VITE_API_BASE_URL` pointing to `ClearwayApi` and `VITE_MAPPLS_BROWSER_KEY`.
+3. Build and host `frontend/` on AWS Amplify with `VITE_API_BASE_URL` pointing to `ClearwayApi`. The autosuggest Lambda serves the Mappls browser key from `/clearway/mappls-static-key` at runtime, so rotating that SSM parameter does not require rebuilding the frontend. The browser key is public; restrict it to the app's domains.
 
 ## Team
 

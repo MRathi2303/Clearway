@@ -1,10 +1,11 @@
 import { SSMClient, GetParameterCommand } from '@aws-sdk/client-ssm';
 
 const cache = new Map();
+const CACHE_TTL_MS = 60_000;
 let ssmClient;
 
 /**
- * Resolve a secret from process.env locally or SSM SecureString on AWS, cached per container.
+ * Resolve a secret from process.env locally or a cached SSM SecureString on AWS.
  */
 export async function getSecret(envName, paramEnvName) {
   if (process.env[envName]) {
@@ -14,8 +15,9 @@ export async function getSecret(envName, paramEnvName) {
   const paramName = paramEnvName ? process.env[paramEnvName] : undefined;
   if (!paramName) return '';
 
-  if (cache.has(paramName)) {
-    return cache.get(paramName);
+  const cached = cache.get(paramName);
+  if (cached && cached.expiresAt > Date.now()) {
+    return cached.value;
   }
 
   ssmClient ??= new SSMClient({});
@@ -23,6 +25,6 @@ export async function getSecret(envName, paramEnvName) {
     new GetParameterCommand({ Name: paramName, WithDecryption: true }),
   );
   const value = res.Parameter?.Value ?? '';
-  cache.set(paramName, value);
+  cache.set(paramName, { value, expiresAt: Date.now() + CACHE_TTL_MS });
   return value;
 }
